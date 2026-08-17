@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kartly — Flipkart-style UI Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --fk-blue: #2874f0;
+      --fk-blue-dark: #1c53b3;
+      --fk-navy: #172337;
+      --fk-yellow: #ffe500;
+      --fk-orange: #ff9f00;
+      --fk-orange-dark: #fb641b;
+      --fk-green: #388e3c;
+      --fk-bg: #f1f3f6;
+      --fk-card: #ffffff;
+      --fk-text: #212121;
+      --fk-text2: #878787;
+      --fk-border: #e0e0e0;
+      --fk-danger: #ff6161;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Roboto', Arial, sans-serif;
+      background: linear-gradient(160deg, #0f1c3f 0%, #1c2b4d 45%, #101a33 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 12px 60px;
+      color: var(--fk-text);
+    }
+
+    .lab-header {
+      color: #fff;
+      text-align: center;
+      margin-bottom: 18px;
+      max-width: 420px;
+    }
+
+    .lab-header .tag {
+      display: inline-block;
+      background: var(--fk-yellow);
+      color: #1a1a1a;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: .06em;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .lab-header h1 {
+      font-size: 22px;
+      margin: 0 0 6px;
+      font-weight: 900;
+    }
+
+    .lab-header p {
+      font-size: 12.5px;
+      color: #b7c2e0;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .jumpbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 16px;
+      background: rgba(255, 255, 255, .08);
+      padding: 8px 12px;
+      border-radius: 10px;
+      backdrop-filter: blur(4px);
+    }
+
+    .jumpbar label {
+      color: #cdd7f0;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .jumpbar select {
+      background: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      font-family: inherit;
+      color: var(--fk-text);
+    }
+
+    /* ---- phone frame ---- */
+    .phone {
+      width: 380px;
+      height: 790px;
+      background: #0b0b0b;
+      border-radius: 44px;
+      padding: 14px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, .5), 0 0 0 2px #232323;
+      position: relative;
+    }
+
+    .phone-notch {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150px;
+      height: 26px;
+      background: #0b0b0b;
+      border-radius: 0 0 16px 16px;
+      z-index: 30;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      background: var(--fk-bg);
+      border-radius: 30px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .statusbar {
+      height: 30px;
+      flex: 0 0 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--sb-bg, transparent);
+      color: var(--sb-color, #212121);
+      z-index: 20;
+    }
+
+    .statusbar .icons {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .content {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+      position: relative;
+    }
+
+    .content::-webkit-scrollbar {
+      display: none;
+    }
+
+    svg.ic {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vertical-align: middle;
+    }
+
+    /* ---- bottom nav ---- */
+    .bottomnav {
+      flex: 0 0 58px;
+      display: flex;
+      border-top: 1px solid var(--fk-border);
+      background: #fff;
+    }
+
+    .bottomnav .item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: #8a8a8a;
+      font-size: 10.5px;
+      font-weight: 500;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .bottomnav .item.active {
+      color: var(--fk-blue);
+    }
+
+    .bottomnav .badge {
+      position: absolute;
+      top: 2px;
+      right: 26%;
+      background: var(--fk-orange-dark);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      border-radius: 8px;
+      min-width: 15px;
+      height: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 3px;
+    }
+
+    /* ---- generic header (blue bar with back) ---- */
+    .topbar {
+      background: var(--fk-blue);
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 0 0 auto;
+    }
+
+    .topbar h2 {
+      font-size: 16px;
+      margin: 0;
+      font-weight: 500;
+      flex: 1;
+    }
+
+    .topbar .icon-btn {
+      cursor: pointer;
+      display: flex;
+    }
+
+    /* ---- buttons ---- */
+    .btn {
+      border: none;
+      border-radius: 2px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 16px;
+      cursor: pointer;
+      letter-spacing: .02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--fk-orange-dark);
+      color: #fff;
+    }
+
+    .btn-primary:active {
+      background: #e0530f;
+    }
+
+    .btn-blue {
+      background: var(--fk-blue);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--fk-blue);
+      border: 1px solid var(--fk-blue);
+    }
+
+    .btn-yellow {
+      background: var(--fk-orange);
+      color: #fff;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .link {
+      color: var(--fk-blue);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 13.5px;
+      border: 1px solid var(--fk-border);
+      border-radius: 2px;
+      padding: 11px 10px;
+      width: 100%;
+      outline: none;
+      background: #fff;
+      color: var(--fk-text);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--fk-blue);
+    }
+
+    label.field-label {
+      font-size: 11.5px;
+      color: var(--fk-text2);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--fk-text2);
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      margin-top: 1px;
+      flex: 0 0 auto;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+    }
+
+    .pad {
+      padding: 16px;
+    }
+
+    /* util */
+    .row {
+      display: flex;
+      align-items: center;
+    }
+
+    .between {
+      justify-content: space-between;
+    }
+
+    .center {
+      align-items: center;
+      justify-content: center;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .g6 {
+      gap: 6px;
+    }
+
+    .g8 {
+      gap: 8px;
+    }
+
+    .g10 {
+      gap: 10px;
+    }
+
+    .g12 {
+      gap: 12px;
+    }
+
+    .g16 {
+      gap: 16px;
+    }
+
+    .muted {
+      color: var(--fk-text2);
+    }
+
+    .bold {
+      font-weight: 700;
+    }
+
+    .small {
+      font-size: 11.5px;
+    }
+
+    .price {
+      font-weight: 700;
+      color: var(--fk-text);
+    }
+
+    .strike {
+      text-decoration: line-through;
+      color: var(--fk-text2);
+      font-weight: 400;
+    }
+
+    .discount {
+      color: var(--fk-green);
+      font-weight: 700;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--fk-border);
+      margin: 12px 0;
+    }
+
+    /* auth screens */
+    .auth-wrap {
+      padding: 26px 22px;
+    }
+
+    .auth-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: var(--fk-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+    .social-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .social-btn {
+      flex: 1;
+      border: 1px solid var(--fk-border);
+      border-radius: 4px;
+      padding: 10px;
+      background: #fff;
+      text-align: center;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    /* splash */
+    .splash {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: linear-gradient(160deg, var(--fk-blue) 0%, var(--fk-blue-dark) 100%);
+      color: #fff;
+    }
+
+    .splash .logo-badge {
+      width: 78px;
+      height: 78px;
+      background: #fff;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+    }
+
+    .splash h1 {
+      font-size: 30px;
+      font-weight: 900;
+      margin: 6px 0 0;
+      font-style: italic;
+    }
+
+    .splash .tagline {
+      background: var(--fk-yellow);
+      color: #1a1a1a;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 3px;
+      letter-spacing: .03em;
+    }
+
+    .dots {
+      display: flex;
+      gap: 5px;
+      margin-top: 22px;
+    }
+
+    .dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .4);
+    }
+
+    .dots span.on {
+      background: #fff;
+      width: 16px;
+      border-radius: 4px;
+    }
+
+    /* onboarding */
+    .ob-illustration {
+      height: 290px;
+      background: linear-gradient(160deg, #e9edfb, #dbe4fb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .ob-illustration .shape {
+      position: absolute;
+      border-radius: 24px;
+    }
+
+    .ob-shape1 {
+      width: 150px;
+      height: 190px;
+      background: #c9d6fb;
+      top: 40px;
+      left: 40px;
+    }
+
+    .ob-shape2 {
+      width: 60px;
+      height: 60px;
+      background: var(--fk-yellow);
+      border-radius: 50%;
+      top: 24px;
+      right: 56px;
+    }
+
+    .ob-shape-icon {
+      width: 96px;
+      height: 96px;
+      background: var(--fk-blue);
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      z-index: 2;
+      box-shadow: 0 12px 26px rgba(40, 116, 240, .35);
+    }
+
+    .obdot {
+      display: flex;
+      gap: 6px;
+      margin: 18px 0 10px;
+    }
+
+    .obdot span {
+      height: 4px;
+      width: 22px;
+      border-radius: 2px;
+      background: var(--fk-border);
+    }
+
+    .obdot span.on {
+      background: var(--fk-blue);
+    }
+
+    /* home */
+    .home-header {
+      background: linear-gradient(180deg, var(--fk-blue) 0%, var(--fk-blue-dark) 100%);
+      padding: 12px 14px 16px;
+      color: #fff;
+    }
+
+    .home-toprow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .brandmark {
+      font-weight: 900;
+      font-style: italic;
+      font-size: 18px;
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+
+    .brandmark small {
+      font-style: normal;
+      font-weight: 400;
+      font-size: 9px;
+      color: var(--fk-yellow);
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .home-icons {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .icon-dot {
+      position: relative;
+    }
+
+    .icon-dot .dot {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 8px;
+      height: 8px;
+      background: var(--fk-danger);
+      border-radius: 50%;
+      border: 1.5px solid var(--fk-blue-dark);
+    }
+
+    .searchbar {
+      background: #fff;
+      border-radius: 3px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #9a9a9a;
+      font-size: 13px;
+    }
+
+    .banner {
+      margin: 14px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: linear-gradient(120deg, #5b34d6, #2874f0 60%);
+      padding: 16px;
+      color: #fff;
+      position: relative;
+    }
+
+    .banner .eyebrow {
+      font-size: 10px;
+      letter-spacing: .08em;
+      font-weight: 700;
+      color: var(--fk-yellow);
+      text-transform: uppercase;
+    }
+
+    .banner h3 {
+      margin: 4px 0 2px;
+      font-size: 19px;
+    }
+
+    .banner p {
+      margin: 0 0 10px;
+      font-size: 12px;
+      opacity: .9;
+    }
+
+    .cat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 14px 14px 4px;
+      gap: 6px;
+    }
+
+    .cat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--fk-text);
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .cat-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .flash {
+      margin: 14px;
+      background: #fff3ea;
+      border: 1px solid #ffd8b8;
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--fk-orange-dark);
+    }
+
+    .sect-title {
+      padding: 16px 14px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sect-title h4 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 14px 16px;
+    }
+
+    .pcard {
+      background: #fff;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .pimg {
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      position: relative;
+    }
+
+    .badge-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--fk-danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    .badge-new {
+      background: var(--fk-blue);
+    }
+
+    .heart-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      background: rgba(255, 255, 255, .9);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #666;
+    }
+
+    .heart-btn.on {
+      color: var(--fk-danger);
+    }
+
+    .pinfo {
+      padding: 9px 10px 11px;
+    }
+
+    .pinfo .pname {
+      font-size: 12.5px;
+      font-weight: 500;
+      margin-bottom: 3px;
+      height: 32px;
+      overflow: hidden;
+    }
+
+    .stars {
+      color: var(--fk-orange);
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 3px;
+    }
+
+    .rating-chip {
+      background: var(--fk-green);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    /* listing */
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      overflow-x: auto;
+      background: #fff;
+      border-bottom: 1px solid var(--fk-border);
+    }
+
+    .chip {
+      padding: 6px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--fk-border);
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .chip.on {
+      background: var(--fk-blue);
+      color: #fff;
+      border-color: var(--fk-blue);
+    }
+
+    .sortbar {
+      display: flex;
+      border-bottom: 1px solid var(--fk-border);
+      background: #fff;
+    }
+
+    .sortbar .sb-item {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--fk-text2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      border-right: 1px solid var(--fk-border);
+    }
+
+    .sortbar .sb-item:last-child {
+      border-right: none;
+    }
+
+    .sortbar .sb-item.on {
+      color: var(--fk-blue);
+    }
+
+    /* product detail */
+    .gallery {
+      height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      position: relative;
+    }
+
+    .gallery-dots {
+      position: absolute;
+      bottom: 10px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .gallery-dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .6);
+      cursor: pointer;
+    }
+
+    .gallery-dots span.on {
+      background: #fff;
+      width: 14px;
+      border-radius: 3px;
+    }
+
+    .top-overlay {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      z-index: 5;
+    }
+
+    .circle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #333;
+    }
+
+    .size-chip {
+      padding: 8px 14px;
+      border: 1px solid var(--fk-border);
+      border-radius: 4px;
+      font-size: 12.5px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .size-chip.on {
+      border-color: var(--fk-blue);
+      background: #eaf0ff;
+      color: var(--fk-blue);
+      font-weight: 700;
+    }
+
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      position: relative;
+      border: 2px solid transparent;
+    }
+
+    .swatch.on {
+      border-color: var(--fk-blue);
+    }
+
+    .swatch.on::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px solid var(--fk-blue);
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--fk-border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .stepper button {
+      border: none;
+      background: #f4f4f4;
+      width: 30px;
+      height: 30px;
+      font-size: 16px;
+      cursor: pointer;
+      color: var(--fk-blue);
+      font-weight: 700;
+    }
+
+    .stepper .val {
+      width: 32px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .sticky-bottom {
+      border-top: 1px solid var(--fk-border);
+      background: #fff;
+      display: flex;
+      gap: 10px;
+      padding: 10px 14px;
+      flex: 0 0 auto;
+    }
+
+    /* cart */
+    .cart-item {
+      display: flex;
+      gap: 10px;
+      padding: 12px;
+      border-bottom: 1px solid var(--fk-border);
+      background: #fff;
+    }
+
+    .thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 6px;
+      flex: 0 0 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .qty-ctrl {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--fk-border);
+      border-radius: 4px;
+    }
+
+    .qty-ctrl button {
+      border: none;
+      background: #fff;
+      width: 24px;
+      height: 24px;
+      font-weight: 700;
+      color: var(--fk-blue);
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .qty-ctrl .n {
+      width: 22px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .promo-row {
+      display: flex;
+      gap: 8px;
+      padding: 12px 14px;
+      background: #fff;
+      border-bottom: 1px solid var(--fk-border);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 4px 0;
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 60px 30px;
+      text-align: center;
+      color: var(--fk-text2);
+    }
+
+    /* steps */
+    .steps {
+      display: flex;
+      align-items: center;
+      padding: 14px 18px;
+      background: #fff;
+      border-bottom: 1px solid var(--fk-border);
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 9.5px;
+      color: var(--fk-text2);
+      font-weight: 700;
+      position: relative;
+      flex: 1;
+    }
+
+    .step .circ {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--fk-border);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .step.on .circ {
+      background: var(--fk-blue);
+    }
+
+    .step.done .circ {
+      background: var(--fk-green);
+    }
+
+    .step-line {
+      position: absolute;
+      top: 12px;
+      left: -50%;
+      width: 100%;
+      height: 2px;
+      background: var(--fk-border);
+      z-index: -1;
+    }
+
+    .step.on .step-line,
+    .step.done .step-line {
+      background: var(--fk-green);
+    }
+
+    .addr-card {
+      border: 1.5px solid var(--fk-border);
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .addr-card.sel {
+      border-color: var(--fk-blue);
+      background: #f5f8ff;
+    }
+
+    .radio {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--fk-border);
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .radio.on {
+      border-color: var(--fk-blue);
+    }
+
+    .radio.on::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--fk-blue);
+      border-radius: 50%;
+    }
+
+    .pay-opt {
+      border: 1.5px solid var(--fk-border);
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pay-opt.sel {
+      border-color: var(--fk-blue);
+      background: #f5f8ff;
+    }
+
+    .pay-ic {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      background: #eef1fb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--fk-blue);
+      flex: 0 0 auto;
+    }
+
+    .success-icon {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: var(--fk-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      margin: 0 auto;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 6px;
+    }
+
+    .tl-item {
+      display: flex;
+      gap: 12px;
+      position: relative;
+      padding-bottom: 22px;
+    }
+
+    .tl-item:last-child {
+      padding-bottom: 0;
+    }
+
+    .tl-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--fk-border);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      z-index: 2;
+    }
+
+    .tl-item.done .tl-dot {
+      background: var(--fk-green);
+    }
+
+    .tl-item.current .tl-dot {
+      background: var(--fk-blue);
+    }
+
+    .tl-line {
+      position: absolute;
+      left: 13px;
+      top: 26px;
+      bottom: -10px;
+      width: 2px;
+      background: var(--fk-border);
+    }
+
+    .tl-item.done .tl-line {
+      background: var(--fk-green);
+    }
+
+    .order-card {
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+      padding: 12px;
+      margin: 0 12px 12px;
+      display: flex;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .status-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 10px;
+      display: inline-block;
+    }
+
+    .st-shipped {
+      background: #fff3ea;
+      color: var(--fk-orange-dark);
+    }
+
+    .st-delivered {
+      background: #e8f5e9;
+      color: var(--fk-green);
+    }
+
+    .st-cancelled {
+      background: #fdecec;
+      color: var(--fk-danger);
+    }
+
+    .st-placed {
+      background: #eaf0ff;
+      color: var(--fk-blue);
+    }
+
+    .profile-hero {
+      background: linear-gradient(180deg, var(--fk-blue), var(--fk-blue-dark));
+      color: #fff;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--fk-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 22px;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: #fff;
+      border-bottom: 1px solid var(--fk-border);
+      cursor: pointer;
+    }
+
+    .list-row .ic-wrap {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #eef1fb;
+      color: var(--fk-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+
+    .list-row .txt {
+      flex: 1;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .notif-card {
+      display: flex;
+      gap: 10px;
+      padding: 12px 14px;
+      background: #fff;
+      border-bottom: 1px solid var(--fk-border);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .notif-ic {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #eef1fb;
+      color: var(--fk-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+
+    .notif-unread {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 8px;
+      height: 8px;
+      background: var(--fk-danger);
+      border-radius: 50%;
+    }
+
+    .wishlist-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    /* modal */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, .45);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      border-radius: 16px 16px 0 0;
+      padding: 18px;
+      max-height: 85%;
+      overflow-y: auto;
+      animation: slideup .2s ease-out;
+    }
+
+    @keyframes slideup {
+      from {
+        transform: translateY(30px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    /* toast */
+    .toast {
+      position: absolute;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #323232;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      z-index: 100;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .3);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s, transform .2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px);
+    }
+
+    .footer-note {
+      color: #8290b8;
+      font-size: 11px;
+      text-align: center;
+      margin-top: 16px;
+      max-width: 380px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="lab-header">
+    <span class="tag">17-screen prototype</span>
+    <h1>Kartly — Flipkart-style redesign</h1>
+    <p>Same screen set as the original spec, restyled in Flipkart's blue &amp; yellow language. Every button, form and
+      toggle below is functional — add to cart, apply a promo, checkout, track an order, all in-app.</p>
+  </div>
+
+  <div class="jumpbar">
+    <label>Jump to screen</label>
+    <select id="jumpSelect" onchange="App.jumpTo(this.value)"></select>
+  </div>
+
+  <div class="phone">
+    <div class="phone-notch"></div>
+    <div class="screen" id="screen"></div>
+  </div>
+
+  <p class="footer-note">Promo code <b>FLIP10</b> works on the Cart screen · Free delivery above ₹499 · Prototype data
+    resets if you reload the page.</p>
+
+  <script>
+    /* ============================= ICONS ============================= */
+    const ICONS = {
+      home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+      search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+      heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/>',
+      bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+      user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+      chevronLeft: '<polyline points="15 18 9 12 15 6"/>',
+      chevronRight: '<polyline points="9 18 15 12 9 6"/>',
+      chevronDown: '<polyline points="6 9 12 15 18 9"/>',
+      x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+      edit: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+      trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+      plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+      minus: '<line x1="5" y1="12" x2="19" y2="12"/>',
+      bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+      check: '<polyline points="20 6 9 17 4 12"/>',
+      checkCircle: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+      star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+      mapPin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+      phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
+      eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+      eyeOff: '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.7 18.7 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>',
+      filter: '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+      truck: '<rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+      package: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+      card: '<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+      smartphone: '<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
+      shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+      help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 2-3 4"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+      logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+      bank: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/>',
+      wallet: '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
+      gift: '<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
+      slider: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>',
+    };
+    function ic(name, size = 18, stroke = 2) {
+      return `<svg class="ic" viewBox="0 0 24 24" width="${size}" height="${size}" stroke-width="${stroke}">${ICONS[name] || ''}</svg>`;
+    }
+    function starsHtml(rating) {
+      return `<span class="rating-chip">${rating.toFixed(1)} ${ic('star', 9, 0)}</span>`;
+    }
+
+    /* ============================= DATA ============================= */
+    const PRODUCTS = [
+      { id: 'p1', name: 'Orbit Sneakers Low', brand: 'FILA', category: 'Shoes', price: 4999, mrp: 6999, rating: 4.2, reviews: 482, color1: '#2874f0', color2: '#0c1c3d', badge: '-28%', sizes: ['6', '7', '8', '9', '10'], colors: ['#2874f0', '#16a085', '#ff6b6b'], desc: 'Discover your style in these Orbit sneakers, featuring cushioned support and breathable mesh construction, built for all-day comfort on the move.' },
+      { id: 'p2', name: 'Classic Crew Tee', brand: 'Roadster', category: 'Men', price: 599, mrp: 799, rating: 4.1, reviews: 1204, color1: '#6c5ce7', color2: '#341f97', badge: '-25%', sizes: ['S', 'M', 'L', 'XL'], colors: ['#6c5ce7', '#2d3436', '#e17055'], desc: 'A wardrobe staple — 100% combed cotton crew-neck tee with a relaxed fit and reinforced stitching that holds shape wash after wash.' },
+      { id: 'p3', name: 'Denim Trucker Jacket', brand: 'Levi\'s', category: 'Men', price: 1799, mrp: 2399, rating: 4.4, reviews: 356, color1: '#5352ed', color2: '#341f97', badge: '-25%', sizes: ['S', 'M', 'L', 'XL'], colors: ['#5352ed', '#2f3542'], desc: 'Timeless trucker silhouette in rigid denim with button-flap chest pockets and a tailored fit that layers over anything.' },
+      { id: 'p4', name: 'Canvas Tote Bag', brand: 'Baggit', category: 'Bags', price: 899, mrp: 1199, rating: 4.0, reviews: 210, color1: '#00b894', color2: '#00734d', badge: 'NEW', sizes: ['One Size'], colors: ['#00b894', '#e17055', '#2d3436'], desc: 'Heavy-duty canvas tote with reinforced handles and an interior zip pocket — roomy enough for a laptop and groceries alike.' },
+      { id: 'p5', name: 'Leather Belt', brand: 'Woodland', category: 'Men', price: 499, mrp: 699, rating: 4.3, reviews: 640, color1: '#e17055', color2: '#8B4513', badge: '-28%', sizes: ['32', '34', '36', '38'], colors: ['#8B4513', '#2d3436'], desc: 'Genuine leather belt with a brushed metal buckle — a dependable everyday piece that pairs with formal or casual wear.' },
+      { id: 'p6', name: 'Wool Blend Scarf', brand: 'Fabindia', category: 'Women', price: 399, mrp: 549, rating: 4.1, reviews: 98, color1: '#2f3542', color2: '#57606f', badge: '', sizes: ['One Size'], colors: ['#2f3542', '#eb2f06'], desc: 'Soft wool-blend scarf woven for warmth without the bulk — finished with a fringed edge for a classic look.' },
+      { id: 'p7', name: 'Men Luxury Shirt', brand: 'Van Heusen', category: 'Men', price: 1299, mrp: 1599, rating: 4.5, reviews: 275, color1: '#6c5ce7', color2: '#341f97', badge: '-19%', sizes: ['S', 'M', 'L', 'XL'], colors: ['#6c5ce7', '#dfe6e9', '#2d3436'], desc: 'Slim-fit formal shirt in a premium cotton blend with a wrinkle-resistant finish, ready for the boardroom or a night out.' },
+      { id: 'p8', name: 'Women Sport Hoodie', brand: 'Puma', category: 'Women', price: 999, mrp: 1299, rating: 4.3, reviews: 512, color1: '#00b894', color2: '#00734d', badge: '', sizes: ['S', 'M', 'L'], colors: ['#00b894', '#2d3436', '#fdcb6e'], desc: 'Brushed-fleece hoodie with a relaxed athletic fit, kangaroo pocket and ribbed cuffs — built for the gym or the commute.' },
+      { id: 'p9', name: 'Smartwatch Series 5', brand: 'boAt', category: 'Electronics', price: 2499, mrp: 3499, rating: 4.0, reviews: 1890, color1: '#e17055', color2: '#2d3436', badge: '-29%', sizes: ['One Size'], colors: ['#2d3436', '#e17055'], desc: 'AMOLED smartwatch with heart-rate and SpO2 tracking, 7-day battery life, and 100+ sport modes.' },
+      { id: 'p10', name: 'Suede Weekend Bag', brand: 'Hidesign', category: 'Bags', price: 1499, mrp: 1999, rating: 4.2, reviews: 143, color1: '#2f3542', color2: '#57606f', badge: '', sizes: ['One Size'], colors: ['#2f3542', '#6c5ce7'], desc: 'Soft suede weekender with a spacious main compartment and detachable strap — sized for a quick overnight trip.' },
+      { id: 'p11', name: 'Terrazzo Cold Brew Set', brand: 'Cello', category: 'Home', price: 799, mrp: 999, rating: 4.4, reviews: 76, color1: '#00b894', color2: '#00734d', badge: 'NEW', sizes: ['1L'], colors: ['#00b894'], desc: 'Glass cold-brew maker with a stainless steel mesh filter — steep, strain and serve without switching containers.' },
+      { id: 'p12', name: 'Vintage Cotton Tee', brand: 'H&M', category: 'Women', price: 699, mrp: 999, rating: 4.1, reviews: 322, color1: '#5352ed', color2: '#341f97', badge: '-30%', sizes: ['S', 'M', 'L'], colors: ['#5352ed', '#e17055', '#2d3436'], desc: 'Garment-washed cotton tee with a lived-in vintage feel and a slightly boxy fit.' },
+    ];
+    const CATEGORIES = [
+      { name: 'Men', icon: 'bag', color: '#2874f0' },
+      { name: 'Women', icon: 'bag', color: '#e17055' },
+      { name: 'Shoes', icon: 'package', color: '#00b894' },
+      { name: 'Bags', icon: 'bag', color: '#6c5ce7' },
+      { name: 'Electronics', icon: 'smartphone', color: '#2f3542' },
+    ];
+
+    /* ============================= STATE ============================= */
+    const state = {
+      screen: 'splash',
+      history: [],
+      seenOnboarding: false,
+      obSlide: 0,
+      loginPhone: false,
+      showPass: false,
+      otp: ['', '', '', ''],
+      otpTimer: 24,
+      otpTimerId: null,
+      otpNext: 'home',
+      user: { name: 'Aditi Sharma', email: 'aditi.sharma@email.com', phone: '+91 89453 46789' },
+      cart: [], // {id, name, price, qty, size, color, thumb}
+      wishlist: new Set(['p9', 'p10']),
+      listingCategory: 'All',
+      listingSort: 'Popularity',
+      sortOpen: false,
+      filterOpen: false,
+      currentProductId: null,
+      detailImgIdx: 0,
+      detailSize: null,
+      detailColorIdx: 0,
+      detailQty: 1,
+      descExpanded: false,
+      promoCode: '',
+      promoApplied: false,
+      addresses: [
+        { id: 'a1', label: 'Home', tag: 'Default', line: '410 Parker Rd, Allentown', city: 'New Mexico 31104' },
+        { id: 'a2', label: 'Office', tag: '', line: '2464 Royal Ln, Mesa', city: 'New Jersey 45403' },
+      ],
+      selectedAddress: 'a1',
+      paymentMethod: 'upi',
+      checkoutStep: 1,
+      orders: [
+        { id: 'KL-91820', date: '10 Aug 2026', total: 8900, status: 'Delivered', items: [{ name: 'Women Sport Hoodie', qty: 1 }], address: 'Home' },
+        { id: 'KL-91490', date: '02 Aug 2026', total: 13450, status: 'Cancelled', items: [{ name: 'Denim Trucker Jacket', qty: 1 }], address: 'Office' },
+        { id: 'KL-90902', date: '27 Jul 2026', total: 5900, status: 'Delivered', items: [{ name: 'Classic Crew Tee', qty: 2 }], address: 'Home' },
+      ],
+      currentOrderId: null,
+      ordersFilter: 'All',
+      notifications: [
+        { id: 'n1', group: 'Today', icon: 'truck', title: 'Order Out for Delivery', msg: 'Your order #KL-92044 is out for delivery.', time: '10m ago', unread: true },
+        { id: 'n2', group: 'Today', icon: 'gift', title: 'Flash Sale is Live!', msg: 'Get up to 40% off on sneakers, today only.', time: '2h ago', unread: true },
+        { id: 'n3', group: 'Earlier', icon: 'check', title: 'Order Delivered', msg: 'Order #KL-91820 was delivered successfully.', time: 'Yesterday', unread: false },
+        { id: 'n4', group: 'Earlier', icon: 'package', title: 'Order Confirmed', msg: 'Order #KL-91490 has been placed.', time: '2 days ago', unread: false },
+      ],
+      modal: null, // {type, data}
+      toastMsg: '',
+      toastTimer: null,
+      flashSeconds: 2 * 3600 + 14 * 60 + 9,
+      flashTimerId: null,
+    };
+
+    const ALL_SCREENS = [
+      ['splash', 'Splash Screen'], ['onboarding', 'Onboarding Screen'], ['login', 'Login Screen'],
+      ['signup', 'Sign Up Screen'], ['otp', 'OTP Verification Screen'], ['home', 'Home Screen'],
+      ['listing', 'Product Listing Screen'], ['detail', 'Product Detail Screen'], ['cart', 'Cart Screen'],
+      ['checkoutAddress', 'Checkout — Address'], ['checkoutPayment', 'Checkout — Payment'],
+      ['orderSuccess', 'Order Success Screen'], ['tracking', 'Order Tracking Screen'],
+      ['myOrders', 'My Orders Screen'], ['wishlist', 'Wishlist Screen'], ['profile', 'Profile Screen'],
+      ['notifications', 'Notifications Screen'],
+    ];
+
+    /* ============================= APP ============================= */
+    const App = {
+
+      init() {
+        const sel = document.getElementById('jumpSelect');
+        sel.innerHTML = ALL_SCREENS.map(([k, l], i) => `<option value="${k}">${String(i + 1).padStart(2, '0')} — ${l}</option>`).join('');
+        render();
+        setTimeout(() => {
+          if (state.screen === 'splash') this.nav(state.seenOnboarding ? 'login' : 'onboarding', true);
+        }, 1800);
+      },
+
+      jumpTo(screen) {
+        if (state.screen === 'splash') state.seenOnboarding = true;
+        this.nav(screen, true);
+      },
+
+      nav(screen, replace) {
+        if (!replace) state.history.push(state.screen);
+        state.screen = screen;
+        if (screen !== 'otp') this.stopOtpTimer();
+        render();
+      },
+      back() {
+        if (state.history.length) {
+          state.screen = state.history.pop();
+        } else {
+          state.screen = 'home';
+        }
+        render();
+      },
+
+      toast(msg) {
+        state.toastMsg = msg;
+        render();
+        clearTimeout(state.toastTimer);
+        requestAnimationFrame(() => {
+          const t = document.getElementById('toastEl');
+          if (t) t.classList.add('show');
+        });
+        state.toastTimer = setTimeout(() => {
+          const t = document.getElementById('toastEl');
+          if (t) t.classList.remove('show');
+        }, 1800);
+      },
+
+      openModal(type, data) { state.modal = { type, data }; render(); },
+      closeModal() { state.modal = null; render(); },
+
+      /* ---------- onboarding ---------- */
+      obNext() {
+        if (state.obSlide < 2) { state.obSlide++; render(); }
+        else { state.seenOnboarding = true; this.nav('login'); }
+      },
+      obSkip() { state.seenOnboarding = true; this.nav('login'); },
+      obDot(i) { state.obSlide = i; render(); },
+
+      /* ---------- auth ---------- */
+      togglePass() { state.showPass = !state.showPass; render(); },
+      doLogin() { this.nav('home'); this.toast('Welcome back, ' + state.user.name.split(' ')[0] + '!'); },
+      doSignup() {
+        state.otpNext = 'home';
+        this.nav('otp');
+        this.startOtpTimer();
+      },
+      loginWithPhone() {
+        state.otpNext = 'home';
+        this.nav('otp');
+        this.startOtpTimer();
+      },
+      startOtpTimer() {
+        state.otp = ['', '', '', ''];
+        state.otpTimer = 24;
+        clearInterval(state.otpTimerId);
+        state.otpTimerId = setInterval(() => {
+          state.otpTimer--;
+          if (state.otpTimer <= 0) { clearInterval(state.otpTimerId); }
+          render();
+        }, 1000);
+      },
+      stopOtpTimer() { clearInterval(state.otpTimerId); },
+      otpInput(i, val) {
+        val = val.replace(/[^0-9]/g, '').slice(-1);
+        state.otp[i] = val;
+        render();
+        if (val) {
+          const next = document.getElementById('otp' + (i + 1));
+          if (next) next.focus();
+        }
+      },
+      verifyOtp() {
+        if (state.otp.join('').length < 4) { this.toast('Enter the 4-digit code'); return; }
+        this.toast('Phone verified');
+        this.nav(state.otpNext);
+      },
+      resendOtp() { if (state.otpTimer <= 0) { this.startOtpTimer(); this.toast('OTP resent'); } },
+
+      /* ---------- home / listing ---------- */
+      openListing(cat) {
+        state.listingCategory = cat || 'All';
+        this.nav('listing');
+      },
+      setListingCat(cat) { state.listingCategory = cat; render(); },
+      toggleSort() { state.sortOpen = !state.sortOpen; state.filterOpen = false; render(); },
+      toggleFilter() { state.filterOpen = !state.filterOpen; state.sortOpen = false; render(); },
+      setSort(s) { state.listingSort = s; state.sortOpen = false; render(); this.toast('Sorted by ' + s); },
+
+      toggleWishlist(id, ev) {
+        if (ev) ev.stopPropagation();
+        if (state.wishlist.has(id)) { state.wishlist.delete(id); this.toast('Removed from Wishlist'); }
+        else { state.wishlist.add(id); this.toast('Added to Wishlist'); }
+        render();
+      },
+
+      openProduct(id) {
+        state.currentProductId = id;
+        state.detailImgIdx = 0;
+        state.detailColorIdx = 0;
+        const p = PRODUCTS.find(x => x.id === id);
+        state.detailSize = null;
+        state.detailQty = 1;
+        state.descExpanded = false;
+        this.nav('detail');
+      },
+      setDetailColor(i) { state.detailColorIdx = i; state.detailImgIdx = i % 3; render(); },
+      setDetailSize(s) { state.detailSize = s; render(); },
+      qtyChange(d) { state.detailQty = Math.max(1, Math.min(9, state.detailQty + d)); render(); },
+      toggleDesc() { state.descExpanded = !state.descExpanded; render(); },
+
+      addToCartFromDetail(goToCart) {
+        const p = PRODUCTS.find(x => x.id === state.currentProductId);
+        if (p.sizes[0] !== 'One Size' && !state.detailSize) { this.toast('Please select a size'); return; }
+        const size = state.detailSize || p.sizes[0];
+        const color = p.colors[state.detailColorIdx];
+        const existing = state.cart.find(c => c.id === p.id && c.size === size && c.color === color);
+        if (existing) { existing.qty += state.detailQty; }
+        else { state.cart.push({ id: p.id, name: p.name, price: p.price, qty: state.detailQty, size, color, thumbColor: p.color1 }); }
+        this.toast(goToCart ? 'Added — heading to cart' : 'Added to Cart');
+        if (goToCart) { this.nav('cart'); }
+        else render();
+      },
+
+      /* ---------- cart ---------- */
+      cartQty(idx, d) {
+        const it = state.cart[idx];
+        it.qty += d;
+        if (it.qty <= 0) state.cart.splice(idx, 1);
+        render();
+      },
+      removeCartItem(idx) { state.cart.splice(idx, 1); render(); this.toast('Item removed'); },
+      applyPromo() {
+        const code = state.promoCode.trim().toUpperCase();
+        if (code === 'FLIP10') { state.promoApplied = true; this.toast('Promo applied — 10% off'); }
+        else { state.promoApplied = false; this.toast('Invalid promo code'); }
+        render();
+      },
+      cartTotals() {
+        const subtotal = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
+        let discount = state.promoApplied ? Math.min(Math.round(subtotal * 0.10), 200) : 0;
+        const delivery = subtotal >= 499 || subtotal === 0 ? 0 : 40;
+        const total = Math.max(subtotal - discount + delivery, 0);
+        return { subtotal, discount, delivery, total };
+      },
+
+      /* ---------- checkout ---------- */
+      goCheckout() {
+        if (!state.cart.length) { this.toast('Your cart is empty'); return; }
+        state.checkoutStep = 1;
+        this.nav('checkoutAddress');
+      },
+      selectAddress(id) { state.selectedAddress = id; render(); },
+      useCurrentLocation() { this.toast('Location detected — address auto-filled'); },
+      deleteAddress(id, ev) {
+        ev.stopPropagation();
+        if (state.addresses.length <= 1) { this.toast('You need at least one address'); return; }
+        state.addresses = state.addresses.filter(a => a.id !== id);
+        if (state.selectedAddress === id) state.selectedAddress = state.addresses[0].id;
+        render();
+        this.toast('Address removed');
+      },
+      editAddress(addr, ev) {
+        ev.stopPropagation();
+        this.openModal('address', { ...addr });
+      },
+      addAddressOpen() { this.openModal('address', { id: null, label: '', line: '', city: '', tag: '' }); },
+      saveAddress() {
+        const d = state.modal.data;
+        if (!d.label || !d.line) { this.toast('Please fill in label and address'); return; }
+        if (d.id) {
+          const a = state.addresses.find(x => x.id === d.id);
+          Object.assign(a, d);
+          this.toast('Address updated');
+        } else {
+          const id = 'a' + (state.addresses.length + 1) + Date.now() % 1000;
+          state.addresses.push({ ...d, id });
+          state.selectedAddress = id;
+          this.toast('Address added');
+        }
+        this.closeModal();
+      },
+      continueToPayment() {
+        state.checkoutStep = 2;
+        this.nav('checkoutPayment');
+      },
+      selectPayment(m) { state.paymentMethod = m; render(); },
+      placeOrder() {
+        const { total } = this.cartTotals();
+        const id = 'KL-' + (90000 + Math.floor(Math.random() * 9999));
+        const addr = state.addresses.find(a => a.id === state.selectedAddress);
+        const order = {
+          id, date: '17 Aug 2026', total,
+          status: 'Placed',
+          items: state.cart.map(c => ({ name: c.name, qty: c.qty })),
+          address: addr ? addr.label : 'Home',
+        };
+        state.orders.unshift(order);
+        state.currentOrderId = id;
+        state.cart = [];
+        state.promoApplied = false; state.promoCode = '';
+        state.checkoutStep = 3;
+        this.nav('orderSuccess');
+      },
+
+      /* ---------- orders ---------- */
+      trackOrder(id) { state.currentOrderId = id || state.currentOrderId; this.nav('tracking'); },
+      setOrdersFilter(f) { state.ordersFilter = f; render(); },
+      viewOrder(id) { state.currentOrderId = id; this.nav('tracking'); },
+
+      /* ---------- wishlist ---------- */
+      moveToCart(id) {
+        const p = PRODUCTS.find(x => x.id === id);
+        const existing = state.cart.find(c => c.id === id && c.size === (p.sizes[0]));
+        if (existing) existing.qty += 1;
+        else state.cart.push({ id: p.id, name: p.name, price: p.price, qty: 1, size: p.sizes[0], color: p.colors[0], thumbColor: p.color1 });
+        state.wishlist.delete(id);
+        render();
+        this.toast('Moved to Cart');
+      },
+
+      /* ---------- profile ---------- */
+      editProfileOpen() { this.openModal('profile', { ...state.user }); },
+      saveProfile() {
+        const d = state.modal.data;
+        if (!d.name || !d.email) { this.toast('Name and email are required'); return; }
+        state.user.name = d.name; state.user.email = d.email;
+        this.closeModal();
+        this.toast('Profile updated');
+      },
+      rateUsOpen() { this.openModal('rate', { stars: 0 }); },
+      setRateStars(n) { state.modal.data.stars = n; render(); },
+      submitRating() {
+        this.closeModal();
+        this.toast('Thanks for your feedback!');
+      },
+      logout() {
+        state.cart = []; state.wishlist = new Set();
+        this.nav('login', true);
+        this.toast('Logged out');
+      },
+      stub(name) { this.toast(name + ' — coming soon'); },
+
+      /* ---------- notifications ---------- */
+      markAllRead() { state.notifications.forEach(n => n.unread = false); render(); },
+      readNotif(id) { const n = state.notifications.find(x => x.id === id); if (n) n.unread = false; render(); },
+    };
+
+    /* ============================= RENDER HELPERS ============================= */
+    function cartCount() { return state.cart.reduce((s, c) => s + c.qty, 0); }
+
+    function bottomNav(active) {
+      const items = [
+        { k: 'home', ic: 'home', label: 'Home' },
+        { k: 'listing', ic: 'search', label: 'Search' },
+        { k: 'wishlist', ic: 'heart', label: 'Wishlist' },
+        { k: 'cart', ic: 'bag', label: 'Cart', badge: cartCount() },
+        { k: 'profile', ic: 'user', label: 'Profile' },
+      ];
+      return `<div class="bottomnav">
+    ${items.map(it => `
+      <div class="item ${active === it.k ? 'active' : ''}" onclick="App.nav('${it.k === 'listing' ? 'listing' : it.k}')">
+        ${it.badge ? `<span class="badge">${it.badge}</span>` : ''}
+        ${ic(it.ic, 20)}
+        <span>${it.label}</span>
+      </div>`).join('')}
+  </div>`;
+    }
+
+    function topbar(title, opts = {}) {
+      return `<div class="topbar">
+    ${opts.noback ? '' : `<span class="icon-btn" onclick="App.back()">${ic('chevronLeft', 22)}</span>`}
+    <h2>${title}</h2>
+    ${opts.right || ''}
+  </div>`;
+    }
+
+    function productCard(p) {
+      const isW = state.wishlist.has(p.id);
+      return `<div class="pcard" onclick="App.openProduct('${p.id}')">
+    <div class="pimg" style="background:linear-gradient(140deg,${p.color1},${p.color2})">
+      ${p.badge ? `<span class="badge-tag ${p.badge === 'NEW' ? 'badge-new' : ''}">${p.badge}</span>` : ''}
+      <span class="heart-btn ${isW ? 'on' : ''}" onclick="App.toggleWishlist('${p.id}',event)">${ic('heart', 14)}</span>
+      ${ic('bag', 36, 1.4)}
+    </div>
+    <div class="pinfo">
+      <div class="pname">${p.name}</div>
+      <div class="row g6"><span class="price">₹${p.price.toLocaleString('en-IN')}</span><span class="small strike">₹${p.mrp.toLocaleString('en-IN')}</span></div>
+      <div class="stars">${starsHtml(p.rating)}<span class="muted">(${p.reviews})</span></div>
+    </div>
+  </div>`;
+    }
+
+    function fmtTime(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    /* ============================= SCREENS ============================= */
+    function screenSplash() {
+      return `<div class="statusbar" style="--sb-color:#fff"><span>9:41</span><span class="icons">${ic('bell', 13)}</span></div>
+  <div class="splash">
+    <div class="logo-badge">${ic('bag', 34, 1.6)}</div>
+    <h1>Kartly</h1>
+    <span class="tagline">Shop Smarter, Live Better</span>
+    <div class="dots"><span class="on"></span><span></span><span></span></div>
+  </div>`;
+    }
+
+    function screenOnboarding() {
+      const slides = [
+        { title: 'New Shopping Experience', desc: 'Discover trending products, track orders live, and check out in just a few taps.', icon: 'bag' },
+        { title: 'Fast & Secure Checkout', desc: 'Multiple payment options with bank-grade encryption on every order.', icon: 'shield' },
+        { title: 'Delivered To Your Door', desc: 'Free delivery on your first order, plus easy 7-day returns.', icon: 'truck' },
+      ];
+      const s = slides[state.obSlide];
+      return `<div class="statusbar"><span>9:41</span><span class="icons">${ic('bell', 13)}</span></div>
+  <div class="content col">
+    <div class="row between" style="padding:14px 16px 0;">
+      <div></div>
+      <span class="link" onclick="App.obSkip()">Skip</span>
+    </div>
+    <div class="ob-illustration">
+      <div class="shape ob-shape1"></div>
+      <div class="shape ob-shape2"></div>
+      <div class="ob-shape-icon">${ic(s.icon, 44, 1.4)}</div>
+    </div>
+    <div style="padding:22px 22px 0;">
+      <div class="obdot">
+        ${[0, 1, 2].map(i => `<span class="${i === state.obSlide ? 'on' : ''}" onclick="App.obDot(${i})"></span>`).join('')}
+      </div>
+      <h2 style="font-size:20px;margin:8px 0 6px;">${s.title}</h2>
+      <p class="muted" style="font-size:13px;line-height:1.5;margin:0 0 20px;">${s.desc}</p>
+      <button class="btn btn-primary btn-full" onclick="App.obNext()">${state.obSlide === 2 ? 'Get Started' : 'Next'}</button>
+    </div>
+  </div>`;
+    }
+
+    function screenLogin() {
+      return `<div class="statusbar"><span>9:41</span><span class="icons">${ic('bell', 13)}</span></div>
+  <div class="content">
+   <div class="auth-wrap">
+    <div class="auth-logo">${ic('bag', 26, 1.6)}</div>
+    <div class="muted small" style="margin-bottom:2px;">Hello Again</div>
+    <h2 style="margin:0 0 18px;font-size:21px;">Login to your account</h2>
+    <div class="field">
+      <label class="field-label">Email</label>
+      <input type="email" placeholder="you@email.com" value="aditi.sharma@email.com">
+    </div>
+    <div class="field">
+      <label class="field-label">Password</label>
+      <div style="position:relative;">
+        <input type="${state.showPass ? 'text' : 'password'}" placeholder="••••••••" value="password123" style="padding-right:38px;">
+        <span style="position:absolute;right:10px;top:11px;cursor:pointer;color:#999;" onclick="App.togglePass()">${ic(state.showPass ? 'eyeOff' : 'eye', 16)}</span>
+      </div>
+      <div style="text-align:right;margin-top:6px;"><span class="link" onclick="App.stub('Password reset')">Forgot your password?</span></div>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="App.doLogin()">Login</button>
+    <div class="row g10" style="margin:18px 0;">
+      <div class="divider" style="flex:1;margin:0;"></div><span class="small muted">or continue with</span><div class="divider" style="flex:1;margin:0;"></div>
+    </div>
+    <div class="social-row">
+      <div class="social-btn" onclick="App.doLogin()">G</div>
+      <div class="social-btn" onclick="App.doLogin()">f</div>
+      <div class="social-btn" onclick="App.loginWithPhone()">${ic('smartphone', 15)}</div>
+    </div>
+    <div style="text-align:center;margin-top:18px;font-size:12.5px;" class="muted">Don't have an account? <span class="link" onclick="App.nav('signup')">Sign up</span></div>
+   </div>
+  </div>`;
+    }
+
+    function screenSignup() {
+      return `<div class="statusbar"><span>9:41</span><span class="icons">${ic('bell', 13)}</span></div>
+  <div class="content">
+   <div class="auth-wrap">
+    <div class="row between" style="margin-bottom:16px;">
+      <h2 style="margin:0;font-size:20px;">Create Account</h2>
+      <span class="icon-btn" onclick="App.nav('login')">${ic('x', 20)}</span>
+    </div>
+    <div class="row g10">
+      <div class="field" style="flex:1;"><label class="field-label">First name</label><input placeholder="Aditi"></div>
+      <div class="field" style="flex:1;"><label class="field-label">Last name</label><input placeholder="Sharma"></div>
+    </div>
+    <div class="field"><label class="field-label">Email</label><input type="email" placeholder="you@email.com"></div>
+    <div class="field"><label class="field-label">Phone</label><input placeholder="+91 98765 43210"></div>
+    <div class="field"><label class="field-label">Password</label><input type="password" placeholder="••••••••"></div>
+    <div class="field"><label class="field-label">Confirm password</label><input type="password" placeholder="••••••••"></div>
+    <div class="checkbox-row"><input type="checkbox" checked> <span>I accept the <b>Terms</b> &amp; <b>Privacy Policy</b></span></div>
+    <button class="btn btn-primary btn-full" onclick="App.doSignup()">Sign Up</button>
+    <div class="social-row">
+      <div class="social-btn" onclick="App.doSignup()">G</div>
+      <div class="social-btn" onclick="App.doSignup()">f</div>
+      <div class="social-btn" onclick="App.doSignup()">${ic('smartphone', 15)}</div>
+    </div>
+    <div style="text-align:center;margin-top:16px;font-size:12.5px;" class="muted">Already have an account? <span class="link" onclick="App.nav('login')">Login</span></div>
+   </div>
+  </div>`;
+    }
+
+    function screenOtp() {
+      return `<div class="statusbar"><span>9:41</span><span class="icons">${ic('bell', 13)}</span></div>
+  <div class="content">
+   <div class="auth-wrap" style="text-align:center;">
+    <div class="auth-logo" style="margin:0 auto 16px;">${ic('smartphone', 24, 1.6)}</div>
+    <h2 style="font-size:19px;margin:0 0 4px;">Verify Phone Number</h2>
+    <p class="muted small" style="margin:0 0 22px;">Code is sent to ${state.user.phone}</p>
+    <div class="row g10 center" style="margin-bottom:14px;">
+      ${[0, 1, 2, 3].map(i => `<input id="otp${i}" maxlength="1" inputmode="numeric" value="${state.otp[i]}" oninput="App.otpInput(${i},this.value)"
+        style="width:44px;height:50px;text-align:center;font-size:18px;font-weight:700;${state.otp[i] ? 'border-color:var(--fk-blue);' : ''}">`).join('')}
+    </div>
+    <p class="small muted" style="margin-bottom:22px;">
+      Didn't receive code?
+      ${state.otpTimer > 0 ? `<span class="bold" style="color:var(--fk-blue);">Resend in 0:${String(state.otpTimer).padStart(2, '0')}</span>`
+          : `<span class="link" onclick="App.resendOtp()">Resend now</span>`}
+      <br><span class="link" onclick="App.toast('Calling with OTP...')">Get OTP via Call</span>
+    </p>
+    <button class="btn btn-primary btn-full" onclick="App.verifyOtp()">Verify &amp; Continue</button>
+   </div>
+  </div>`;
+    }
+
+    function screenHome() {
+      const trending = PRODUCTS.slice(0, 6);
+      return `<div class="statusbar" style="--sb-bg:${'var(--fk-blue)'};--sb-color:#fff;background:var(--fk-blue);"><span>9:41</span><span class="icons">${ic('bell', 13)}</span></div>
+  <div class="content">
+    <div class="home-header">
+      <div class="home-toprow">
+        <div class="brandmark">Kartly<small>Explore ${ic('star', 9, 0)}</small></div>
+        <div class="home-icons">
+          <span class="icon-dot" style="cursor:pointer;" onclick="App.nav('notifications')">${ic('bell', 20)}<span class="dot"></span></span>
+          <span style="cursor:pointer;" onclick="App.nav('profile')">${ic('user', 20)}</span>
+        </div>
+      </div>
+      <div class="searchbar" onclick="App.openListing('All')">${ic('search', 15)}<span>Search products, brands...</span></div>
+    </div>
+
+    <div class="banner">
+      <div class="eyebrow">Limited Time</div>
+      <h3>Flat 25% OFF</h3>
+      <p>Use code <b>KARTLY25</b> on your first order</p>
+      <button class="btn btn-yellow btn-sm" style="color:#1a1a1a;" onclick="App.openListing('All')">Shop Now</button>
+    </div>
+
+    <div class="row between" style="padding:0 14px;">
+      <h4 style="margin:0 0 8px;font-size:14px;">Categories</h4>
+      <span class="link small" onclick="App.openListing('All')">See all</span>
+    </div>
+    <div class="cat-row">
+      ${CATEGORIES.map(c => `<div class="cat-item" onclick="App.openListing('${c.name}')">
+        <div class="cat-icon" style="background:${c.color};">${ic(c.icon, 20)}</div>
+        <span>${c.name}</span>
+      </div>`).join('')}
+    </div>
+
+    <div class="flash">
+      <span>⚡ Flash Sale ends in</span>
+      <span>${fmtTime(state.flashSeconds)}</span>
+    </div>
+
+    <div class="sect-title"><h4>Trending Products</h4><span class="link small" onclick="App.openListing('All')">See all</span></div>
+    <div class="grid2">${trending.map(productCard).join('')}</div>
+  </div>
+  ${bottomNav('home')}`;
+    }
+
+    function screenListing() {
+      const cats = ['All', 'Men', 'Women', 'Shoes', 'Bags', 'Electronics', 'Home'];
+      let list = PRODUCTS.filter(p => state.listingCategory === 'All' || p.category === state.listingCategory);
+      if (state.listingSort === 'Price: Low to High') list = [...list].sort((a, b) => a.price - b.price);
+      if (state.listingSort === 'Price: High to Low') list = [...list].sort((a, b) => b.price - a.price);
+      if (state.listingSort === 'Rating') list = [...list].sort((a, b) => b.rating - a.rating);
+      return `<div class="statusbar"><span>9:41</span><span class="icons">${ic('bell', 13)}</span></div>
+  <div class="content col" style="overflow:visible;">
+   <div style="flex:0 0 auto;">
+    ${topbar('All Products', { right: `<span class="icon-btn" onclick="App.openListing(state.listingCategory)">${ic('search', 20)}</span>` })}
+    <div class="chip-row">
+      ${cats.map(c => `<span class="chip ${state.listingCategory === c ? 'on' : ''}" onclick="App.setListingCat('${c}')">${c}</span>`).join('')}
+    </div>
+    <div class="sortbar">
+      <div class="sb-item ${state.sortOpen ? 'on' : ''}" onclick="App.toggleSort()">${state.listingSort} ${ic('chevronDown', 13)}</div>
+      <div class="sb-item ${state.filterOpen ? 'on' : ''}" onclick="App.toggleFilter()">${ic('filter', 13)} Filter</div>
+    </div>
+    ${state.sortOpen ? `<div class="card" style="margin:0 12px;position:relative;z-index:5;">
+      ${['Popularity', 'Price: Low to High', 'Price: High to Low', 'Rating'].map(s => `
+        <div class="list-row" style="padding:12px 14px;" onclick="App.setSort('${s}')">
+          <span class="txt">${s}</span>${state.listingSort === s ? ic('check', 15) : ''}
+        </div>`).join('')}
+     </div>`: ''}
+    ${state.filterOpen ? `<div class="card pad" style="margin:8px 12px;">
+      <div class="bold small" style="margin-bottom:8px;">Price Range</div>
+      <div class="row g8" style="flex-wrap:wrap;margin-bottom:10px;">
+        ${['Under ₹500', '₹500–₹1500', '₹1500–₹3000', 'Above ₹3000'].map(f => `<span class="chip">${f}</span>`).join('')}
+      </div>
+      <div class="bold small" style="margin-bottom:8px;">Rating</div>
+      <div class="row g8" style="flex-wrap:wrap;margin-bottom:12px;">
+        ${['4★ &amp; above', '3★ &amp; above'].map(f => `<span class="chip">${f}</span>`).join('')}
+      </div>
+      <button class="btn btn-blue btn-full btn-sm" onclick="App.toggleFilter();App.toast('Filters applied')">Apply Filters</button>
+     </div>`: ''}
+   </div>
+   <div class="content" style="flex:1;">
+    <div class="grid2" style="padding-top:12px;">${list.map(productCard).join('')}</div>
+    <div style="text-align:center;padding:6px 0 18px;">
+      <button class="btn btn-outline btn-sm" onclick="App.toast('Loaded more products')">Load more</button>
+    </div>
+   </div>
+  </div>`;
+    }
+
+    function screenDetail() {
+      const p = PRODUCTS.find(x => x.id === state.currentProductId) || PRODUCTS[0];
+      const isW = state.wishlist.has(p.id);
+      const colors = p.colors;
+      const grad = `linear-gradient(140deg, ${colors[state.detailColorIdx]}, ${p.color2})`;
+      return `<div class="statusbar"><span>9:41</span><span class="icons">${ic('bell', 13)}</span></div>
+  <div class="content col">
+   <div class="content" style="flex:1;">
+    <div class="gallery" style="background:${grad};">
+      <div class="top-overlay">
+        <span class="circle-btn" onclick="App.back()">${ic('chevronLeft', 18)}</span>
+        <span class="circle-btn ${isW ? '' : ''}" style="${isW ? 'color:var(--fk-danger);' : ''}" onclick="App.toggleWishlist('${p.id}')">${ic('heart', 17)}</span>
+      </div>
+      ${ic('bag', 60, 1.2)}
+      <div class="gallery-dots">
+        ${colors.map((c, i) => `<span class="${i === state.detailImgIdx ? 'on' : ''}" onclick="App.setDetailColor(${i})"></span>`).join('')}
+      </div>
+    </div>
+    <div class="pad">
+      <div class="muted small">${p.brand}</div>
+      <div class="row between" style="margin:2px 0 4px;">
+        <h2 style="margin:0;font-size:18px;">${p.name}</h2>
+        <span style="font-size:18px;font-weight:700;">₹${p.price.toLocaleString('en-IN')}</span>
+      </div>
+      <div class="row g8" style="margin-bottom:14px;">
+        ${starsHtml(p.rating)}<span class="link small" onclick="App.toast('Scroll down for reviews')">(${p.reviews} reviews)</span>
+        <span class="small strike">₹${p.mrp.toLocaleString('en-IN')}</span>
+        <span class="discount small">${Math.round(100 - (p.price / p.mrp * 100))}% off</span>
+      </div>
+
+      ${p.sizes[0] !== 'One Size' ? `
+      <div class="bold small" style="margin-bottom:8px;">Size</div>
+      <div class="row g8" style="flex-wrap:wrap;margin-bottom:16px;">
+        ${p.sizes.map(s => `<span class="size-chip ${state.detailSize === s ? 'on' : ''}" onclick="App.setDetailSize('${s}')">${s}</span>`).join('')}
+      </div>`: ''}
+
+      <div class="bold small" style="margin-bottom:8px;">Colour</div>
+      <div class="row g10" style="margin-bottom:16px;">
+        ${colors.map((c, i) => `<span class="swatch ${i === state.detailColorIdx ? 'on' : ''}" style="background:${c};" onclick="App.setDetailColor(${i})"></span>`).join('')}
+      </div>
+
+      <div class="row between" style="margin-bottom:16px;">
+        <span class="bold small">Quantity</span>
+        <div class="stepper">
+          <button onclick="App.qtyChange(-1)">−</button>
+          <span class="val">${state.detailQty}</span>
+          <button onclick="App.qtyChange(1)">+</button>
+        </div>
+      </div>
+
+      <div class="bold small" style="margin-bottom:6px;">Description</div>
+      <p class="muted small" style="line-height:1.6;margin:0;">
+        ${state.descExpanded ? p.desc : p.desc.slice(0, 70) + '...'}
+        <span class="link" onclick="App.toggleDesc()"> ${state.descExpanded ? 'Show less' : 'Read more'}</span>
+      </p>
+    </div>
+   </div>
+   <div class="sticky-bottom">
+      <span class="circle-btn" style="width:44px;height:44px;border-radius:4px;border:1px solid var(--fk-border);${isW ? 'color:var(--fk-danger);' : ''}" onclick="App.toggleWishlist('${p.id}')">${ic('heart', 18)}</span>
+      <button class="btn btn-outline" style="flex:1;" onclick="App.addToCartFromDetail(false)">Add to Cart</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="App.addToCartFromDetail(true)">Buy Now</button>
+   </div>
+  </div>`;
+    }
+
+    function screenCart() {
+      const { subtotal, discount, delivery, total } = App.cartTotals();
+      if (!state.cart.length) {
+        return `<div class="statusbar"><span>9:41</span><span class="icons">${ic('bell', 13)}</span></div>
+    ${topbar('My Cart', { right: '' })}
+    <div class="content">
+      <div class="empty-state">
+        ${ic('bag', 54, 1.2)}
+        <div class="bold">Your cart is empty</div>
+        <p class="small" style="margin:0;">Looks like you haven't added anything yet.</p>
+        <button class="btn btn-primary" onclick="App.nav('home')">Continue Shopping</button>
+      </div>
+    </div>${bottomNav('cart')}`;
+      }
+      return `<div class="statusbar"><span>9:41</span><span class="icons">${ic('bell', 13)}</span></div>
+  ${topbar('My Cart', { right: `<span class="icon-btn" onclick="state.cart=[];render();App.toast('Cart cleared')">${ic('trash', 18)}</span>` })}
+  <div class="content col">
+   <div class="content" style="flex:1;">
+    ${state.cart.map((c, i) => `
+      <div class="cart-item">
+        <div class="thumb" style="background:${c.thumbColor || '#2874f0'};">${ic('bag', 20, 1.4)}</div>
+        <div style="flex:1;">
+          <div class="row between"><span class="bold small">${c.name}</span><span class="icon-btn" style="color:#999;" onclick="App.removeCartItem(${i})">${ic('trash', 15)}</span></div>
+          <div class="muted small">Size: ${c.size}</div>
+          <div class="row between" style="margin-top:6px;">
+            <span class="price">₹${c.price.toLocaleString('en-IN')}</span>
+            <div class="qty-ctrl">
+              <button onclick="App.cartQty(${i},-1)">−</button>
+              <span class="n">${c.qty}</span>
+              <button onclick="App.cartQty(${i},1)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>`).join('')}
+   </div>
+   <div class="promo-row">
+    <input placeholder="Enter promo code" value="${state.promoCode}" oninput="state.promoCode=this.value" onkeyup="if(event.key==='Enter')App.applyPromo()">
+    <button class="btn btn-blue btn-sm" onclick="App.applyPromo()">Apply</button>
+   </div>
+   <div class="pad" style="background:#fff;border-top:1px solid var(--fk-border);">
+    <div class="summary-row"><span class="muted">Subtotal</span><span>₹${subtotal.toLocaleString('en-IN')}</span></div>
+    <div class="summary-row"><span class="muted">Discount</span><span style="color:var(--fk-green);">${discount ? '-₹' + discount.toLocaleString('en-IN') : '₹0'}</span></div>
+    <div class="summary-row"><span class="muted">Delivery</span><span>${delivery ? '₹' + delivery : 'FREE'}</span></div>
+    <div class="divider"></div>
+    <div class="summary-row bold" style="font-size:15px;"><span>Total</span><span>₹${total.toLocaleString('en-IN')}</span></div>
+    <button class="btn btn-primary btn-full" style="margin-top:10px;" onclick="App.goCheckout()">Checkout</button>
+   </div>
+  </div>`;
+    }
+
+    function stepIndicator(current) {
+      const steps = ['Address', 'Payment', 'Review'];
+      return `<div class="steps">
+    ${steps.map((s, i) => {
+        const n = i + 1;
+        const cls = n < current ? 'done' : (n === current ? 'on' : '');
+        return `<div class="step ${cls}">${i > 0 ? '<span class=\"step-line\"></span>' : ''}<div class="circ">${n < current ? ic('check', 12) : n}</div><span>${s}</span></div>`;
+      }).join('')}
+  </div>`;
+    }
+
+    function screenCheckoutAddress() {
+      return `<div class="statusbar"><span>9:41</span><span class="icons">${ic('bell', 13)}</span></div>
+  ${topbar('Checkout')}
+  ${stepIndicator(1)}
+  <div class="content col">
+   <div class="content pad" style="flex:1;">
+    <div class="row g8" style="color:var(--fk-blue);cursor:pointer;margin-bottom:14px;" onclick="App.useCurrentLocation()">
+      ${ic('mapPin', 15)}<span class="bold small">Use my current location</span>
+    </div>
+    ${state.addresses.map(a => `
+      <div class="addr-card ${state.selectedAddress === a.id ? 'sel' : ''}" onclick="App.selectAddress('${a.id}')">
+        <div class="row g10" style="align-items:flex-start;">
+          <div class="radio ${state.selectedAddress === a.id ? 'on' : ''}" style="margin-top:2px;"></div>
+          <div style="flex:1;">
+            <div class="row g8"><span class="bold small">${a.label}</span>${a.tag ? `<span class="small" style="color:var(--fk-green);font-weight:700;">${a.tag}</span>` : ''}</div>
+            <div class="muted small" style="margin-top:2px;">${a.line}, ${a.city}</div>
+          </div>
+          <span class="icon-btn" style="color:#999;" onclick="App.editAddress(${JSON.stringify(a).replace(/"/g, '&quot;')},event)">${ic('edit', 15)}</span>
+          <span class="icon-btn" style="color:#999;" onclick="App.deleteAddress('${a.id}',event)">${ic('trash', 15)}</span>
+        </div>
+      </div>`).join('')}
+    <div class="link" style="display:flex;align-items:center;gap:6px;margin-top:6px;" onclick="App.addAddressOpen()">${ic('plus', 15)} Add New Address</div>
+   </div>
+   <div class="pad" style="flex:0 0 auto;">
+    <button class="btn btn-primary btn-full" onclick="App.continueToPayment()">Continue</button>
+   </div>
+  </div>
+  ${modalHtml()}`;
+    }
+
+    function screenCheckoutPayment() {
+      const { total } = App.cartTotals();
+      const options = [
+        { k: 'upi', ic: 'smartphone', title: 'UPI', sub: 'Google Pay, PhonePe, Paytm' },
+        { k: 'card', ic: 'card', title: 'Credit / Debit Card', sub: 'Visa, Mastercard, RuPay' },
+        { k: 'netbanking', ic: 'shield', title: 'Net Banking', sub: 'All major banks' },
+        { k: 'wallet', ic: 'wallet', title: 'Wallet', sub: 'App wallet balance' },
+        { k: 'cod', ic: 'bank', title: 'Cash on Delivery', sub: 'Pay when it arrives' },
+      ];
+      return `<div class="statusbar"><span>9:41</span><span class="icons">${ic('bell', 13)}</span></div>
+  ${topbar('Checkout')}
+  ${stepIndicator(2)}
+  <div class="content col">
+   <div class="content pad" style="flex:1;">
+    <div class="bold small" style="margin-bottom:10px;">Choose a payment method</div>
+    ${options.map(o => `
+      <div class="pay-opt ${state.paymentMethod === o.k ? 'sel' : ''}" onclick="App.selectPayment('${o.k}')">
+        <div class="pay-ic">${ic(o.ic, 17)}</div>
+        <div style="flex:1;">
+          <div class="bold small">${o.title}</div>
+          <div class="muted small">${o.sub}</div>
+        </div>
+        <div class="radio ${state.paymentMethod === o.k ? 'on' : ''}"></div>
+      </div>`).join('')}
+   </div>
+   <div class="pad" style="flex:0 0 auto;">
+    <div class="row between" style="margin-bottom:10px;">
+      <span class="muted small">Total Amount</span>
+      <span class="bold" style="font-size:17px;">₹${total.toLocaleString('en-IN')}</span>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="App.placeOrder()">Pay Now</button>
+   </div>
+  </div>`;
+    }
+
+    function screenOrderSuccess() {
+      const order = state.orders.find(o => o.id === state.currentOrderId) || state.orders[0];
+      const itemCount = order ? order.items.reduce((s, i) => s + i.qty, 0) : 0;
+      return `<div class="statusbar"><span>9:41</span><span class="icons">${ic('bell', 13)}</span></div>
+  <div class="content">
+   <div class="pad" style="text-align:center;padding-top:60px;">
+    <div class="success-icon">${ic('check', 34, 3)}</div>
+    <h2 style="margin:18px 0 6px;">Order Placed!</h2>
+    <p class="muted small">Your order <b>#${order?.id}</b> has been confirmed and will be shipped soon.</p>
+    <div class="card pad" style="text-align:left;margin:20px 0;">
+      <div class="summary-row"><span class="muted">Items</span><span class="bold">${itemCount}</span></div>
+      <div class="summary-row"><span class="muted">Delivery to</span><span class="bold">${order?.address}</span></div>
+      <div class="divider"></div>
+      <div class="summary-row bold" style="font-size:15px;"><span>Total Paid</span><span>₹${order?.total.toLocaleString('en-IN')}</span></div>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="App.trackOrder('${order?.id}')">Track Order</button>
+    <button class="btn btn-outline btn-full" style="margin-top:10px;" onclick="App.nav('home',true)">Continue Shopping</button>
+   </div>
+  </div>`;
+    }
+
+    function screenTracking() {
+      const order = state.orders.find(o => o.id === state.currentOrderId) || state.orders[0];
+      const steps = [
+        { k: 'Order Placed', sub: 'Mon, 17 Aug · 9:41 AM', icon: 'package' },
+        { k: 'Packed', sub: 'Mon, 17 Aug · 4:10 PM', icon: 'gift' },
+        { k: 'Shipped', sub: 'Tue, 18 Aug · 10:02 AM', icon: 'truck' },
+        { k: 'Out for Delivery', sub: 'In progress', icon: 'mapPin' },
+        { k: 'Delivered', sub: 'Pending', icon: 'checkCircle' },
+      ];
+      const doneUpto = order?.status === 'Delivered' ? 5 : (order?.status === 'Cancelled' ? 1 : 3);
+      return `<div class="statusbar"><span>9:41</span><span class="icons">${ic('bell', 13)}</span></div>
+  ${topbar('Track Order')}
+  <div class="content pad">
+    <div class="row between" style="margin-bottom:18px;">
+      <span class="bold small">Order #${order?.id}</span>
+      <span class="small muted">Arriving <b>Thu, 20 Aug</b></span>
+    </div>
+    ${order?.status === 'Cancelled' ? `<div class="card pad" style="background:#fdecec;color:var(--fk-danger);margin-bottom:16px;">This order was cancelled.</div>` : ''}
+    <div class="timeline">
+      ${steps.map((s, i) => {
+        const n = i + 1;
+        const cls = n < doneUpto ? 'done' : (n === doneUpto ? 'current' : '');
+        return `<div class="tl-item ${cls}">
+          ${i < steps.length - 1 ? '<div class="tl-line"></div>' : ''}
+          <div class="tl-dot">${ic(n <= doneUpto ? s.icon : 'chevronRight', 13)}</div>
+          <div>
+            <div class="bold small">${s.k}</div>
+            <div class="muted small">${n <= doneUpto ? s.sub : 'Pending'}</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="card pad row between" style="margin-top:20px;">
+      <div class="row g10"><div class="avatar" style="width:40px;height:40px;font-size:14px;">RK</div>
+        <div><div class="bold small">Ravi Kumar</div><div class="muted small">Delivery Partner</div></div>
+      </div>
+      <span class="circle-btn" onclick="App.toast('Calling Ravi Kumar...')">${ic('phone', 16)}</span>
+    </div>
+    <div style="text-align:center;margin-top:16px;"><span class="link small" onclick="App.stub('Help & Support')">Need help with this order?</span></div>
+  </div>`;
+    }
+
+    function screenMyOrders() {
+      const filters = ['All', 'Active', 'Delivered', 'Cancelled'];
+      let list = state.orders;
+      if (state.ordersFilter === 'Active') list = list.filter(o => ['Placed', 'Shipped'].includes(o.status));
+      if (state.ordersFilter === 'Delivered') list = list.filter(o => o.status === 'Delivered');
+      if (state.ordersFilter === 'Cancelled') list = list.filter(o => o.status === 'Cancelled');
+      const statusClass = s => s === 'Delivered' ? 'st-delivered' : s === 'Cancelled' ? 'st-cancelled' : s === 'Placed' ? 'st-placed' : 'st-shipped';
+      return `<div class="statusbar"><span>9:41</span><span class="icons">${ic('bell', 13)}</span></div>
+  ${topbar('My Orders')}
+  <div class="chip-row" style="background:#fff;">
+    ${filters.map(f => `<span class="chip ${state.ordersFilter === f ? 'on' : ''}" onclick="App.setOrdersFilter('${f}')">${f}</span>`).join('')}
+  </div>
+  <div class="content" style="padding-top:12px;">
+    ${list.length ? list.map(o => `
+      <div class="order-card" onclick="App.viewOrder('${o.id}')">
+        <div class="thumb" style="background:var(--fk-blue);">${ic('bag', 20, 1.4)}</div>
+        <div style="flex:1;">
+          <div class="row between"><span class="bold small">#${o.id}</span><span class="status-badge ${statusClass(o.status)}">${o.status}</span></div>
+          <div class="muted small">${o.date} · ₹${o.total.toLocaleString('en-IN')}</div>
+          <div class="link small" style="margin-top:4px;">View Details</div>
+        </div>
+      </div>`).join('') : `<div class="empty-state">${ic('package', 44, 1.2)}<div class="bold">No orders here</div></div>`}
+  </div>`;
+    }
+
+    function screenWishlist() {
+      const items = PRODUCTS.filter(p => state.wishlist.has(p.id));
+      return `<div class="statusbar"><span>9:41</span><span class="icons">${ic('bell', 13)}</span></div>
+  ${topbar('My Wishlist', { noback: true })}
+  <div class="content">
+    ${items.length ? `<div class="wishlist-grid">
+      ${items.map(p => `
+        <div class="pcard">
+          <div class="pimg" style="background:linear-gradient(140deg,${p.color1},${p.color2});cursor:pointer;" onclick="App.openProduct('${p.id}')">
+            <span class="heart-btn on" onclick="App.toggleWishlist('${p.id}',event)">${ic('heart', 14)}</span>
+            ${ic('bag', 34, 1.4)}
+          </div>
+          <div class="pinfo">
+            <div class="pname">${p.name}</div>
+            <div class="row g6"><span class="price">₹${p.price.toLocaleString('en-IN')}</span><span class="small strike">₹${p.mrp.toLocaleString('en-IN')}</span></div>
+            <button class="btn btn-outline btn-sm btn-full" style="margin-top:8px;" onclick="App.moveToCart('${p.id}')">Move to Cart</button>
+          </div>
+        </div>`).join('')}
+     </div>` : `<div class="empty-state">${ic('heart', 44, 1.2)}<div class="bold">Your wishlist is empty</div><p class="small" style="margin:0;">Tap the heart icon on any product to save it here.</p><button class="btn btn-primary" onclick="App.nav('home')">Browse Products</button></div>`}
+  </div>
+  ${bottomNav('wishlist')}`;
+    }
+
+    function screenProfile() {
+      const rows = [
+        { ic: 'package', label: 'My Orders', act: () => "App.nav('myOrders')" },
+        { ic: 'mapPin', label: 'My Address', act: () => "App.nav('checkoutAddress')" },
+        { ic: 'heart', label: 'Wishlist', act: () => "App.nav('wishlist')" },
+        { ic: 'card', label: 'Saved Cards', act: () => "App.stub('Saved Cards')" },
+      ];
+      const rows2 = [
+        { ic: 'bell', label: 'Notifications', act: () => "App.nav('notifications')" },
+        { ic: 'help', label: 'Help & Support', act: () => "App.stub('Help & Support')" },
+        { ic: 'shield', label: 'Privacy Policy', act: () => "App.stub('Privacy Policy')" },
+        { ic: 'star', label: 'Rate Us', act: () => "App.rateUsOpen()" },
+      ];
+      const initials = state.user.name.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+      return `<div class="statusbar" style="--sb-color:#fff;background:var(--fk-blue);"><span>9:41</span><span class="icons">${ic('bell', 13)}</span></div>
+  <div class="content">
+    <div class="profile-hero">
+      <div class="avatar">${initials}</div>
+      <div class="bold" style="font-size:16px;">${state.user.name}</div>
+      <div class="small" style="opacity:.85;">${state.user.email}</div>
+      <button class="btn btn-sm" style="background:#fff;color:var(--fk-blue);margin-top:6px;" onclick="App.editProfileOpen()">${ic('edit', 13)} Edit Profile</button>
+    </div>
+    <div style="height:10px;"></div>
+    ${rows.map(r => `<div class="list-row" onclick="${r.act()}"><div class="ic-wrap">${ic(r.ic, 16)}</div><span class="txt">${r.label}</span>${ic('chevronRight', 16)}</div>`).join('')}
+    <div style="height:10px;"></div>
+    ${rows2.map(r => `<div class="list-row" onclick="${r.act()}"><div class="ic-wrap">${ic(r.ic, 16)}</div><span class="txt">${r.label}</span>${ic('chevronRight', 16)}</div>`).join('')}
+    <div style="height:14px;"></div>
+    <div class="pad">
+      <button class="btn btn-full" style="background:#fdecec;color:var(--fk-danger);" onclick="App.logout()">${ic('logout', 15)} Logout</button>
+    </div>
+  </div>
+  ${bottomNav('profile')}
+  ${modalHtml()}`;
+    }
+
+    function screenNotifications() {
+      const groups = ['Today', 'Earlier'];
+      return `<div class="statusbar"><span>9:41</span><span class="icons">${ic('bell', 13)}</span></div>
+  ${topbar('Notifications', { right: `<span class="link small" style="color:#fff;" onclick="App.markAllRead()">Mark all as read</span>` })}
+  <div class="content">
+   ${groups.map(g => {
+        const items = state.notifications.filter(n => n.group === g);
+        if (!items.length) return '';
+        return `<div class="muted small bold" style="padding:12px 14px 4px;">${g}</div>
+      ${items.map(n => `
+        <div class="notif-card" onclick="App.readNotif('${n.id}')">
+          <div class="notif-ic">${ic(n.icon, 16)}</div>
+          <div style="flex:1;">
+            <div class="bold small">${n.title}</div>
+            <div class="muted small" style="margin-top:2px;">${n.msg}</div>
+            <div class="muted small" style="margin-top:3px;font-size:10.5px;">${n.time}</div>
+          </div>
+          ${n.unread ? '<span class="notif-unread"></span>' : ''}
+        </div>`).join('')}`;
+      }).join('')}
+  </div>`;
+    }
+
+    /* ---------------- modal ---------------- */
+    function modalHtml() {
+      if (!state.modal) return '';
+      const { type, data } = state.modal;
+      let body = '';
+      if (type === 'address') {
+        body = `
+      <div class="field"><label class="field-label">Label</label><input value="${data.label || ''}" oninput="state.modal.data.label=this.value" placeholder="e.g. Home, Office"></div>
+      <div class="field"><label class="field-label">Address Line</label><input value="${data.line || ''}" oninput="state.modal.data.line=this.value" placeholder="House no, street"></div>
+      <div class="field"><label class="field-label">City / State</label><input value="${data.city || ''}" oninput="state.modal.data.city=this.value" placeholder="City, State, PIN"></div>
+      <button class="btn btn-primary btn-full" onclick="App.saveAddress()">Save Address</button>`;
+      } else if (type === 'profile') {
+        body = `
+      <div class="field"><label class="field-label">Name</label><input value="${data.name || ''}" oninput="state.modal.data.name=this.value"></div>
+      <div class="field"><label class="field-label">Email</label><input value="${data.email || ''}" oninput="state.modal.data.email=this.value"></div>
+      <button class="btn btn-primary btn-full" onclick="App.saveProfile()">Save Changes</button>`;
+      } else if (type === 'rate') {
+        body = `
+      <div class="row center g8" style="margin:10px 0 18px;">
+        ${[1, 2, 3, 4, 5].map(n => `<span onclick="App.setRateStars(${n})" style="cursor:pointer;color:${n <= data.stars ? 'var(--fk-orange)' : '#ddd'};">${ic('star', 30, 0)}</span>`).join('')}
+      </div>
+      <button class="btn btn-primary btn-full" onclick="App.submitRating()">Submit Feedback</button>`;
+      }
+      const titles = { address: (data.id ? 'Edit Address' : 'Add New Address'), profile: 'Edit Profile', rate: 'Rate Kartly' };
+      return `<div class="modal-overlay" onclick="if(event.target===this)App.closeModal()">
+    <div class="modal-sheet">
+      <div class="modal-title"><h3>${titles[type]}</h3><span class="icon-btn" onclick="App.closeModal()">${ic('x', 18)}</span></div>
+      ${body}
+    </div>
+  </div>`;
+    }
+
+    /* ============================= ROUTER ============================= */
+    const SCREEN_FN = {
+      splash: screenSplash, onboarding: screenOnboarding, login: screenLogin, signup: screenSignup, otp: screenOtp,
+      home: screenHome, listing: screenListing, detail: screenDetail, cart: screenCart,
+      checkoutAddress: screenCheckoutAddress, checkoutPayment: screenCheckoutPayment,
+      orderSuccess: screenOrderSuccess, tracking: screenTracking, myOrders: screenMyOrders,
+      wishlist: screenWishlist, profile: screenProfile, notifications: screenNotifications,
+    };
+
+    function render() {
+      const el = document.getElementById('screen');
+      const fn = SCREEN_FN[state.screen] || screenHome;
+      let html = fn();
+      if (!['checkoutAddress', 'profile'].includes(state.screen)) html += modalHtml();
+      html += `<div class="toast" id="toastEl">${state.toastMsg}</div>`;
+      el.innerHTML = html;
+      const sel = document.getElementById('jumpSelect');
+      if (sel) sel.value = state.screen;
+    }
+
+    App.init();
+  </script>
+</body>
+
+</html>
